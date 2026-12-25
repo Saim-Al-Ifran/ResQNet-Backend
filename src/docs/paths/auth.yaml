@@ -1,0 +1,245 @@
+register:
+  post:
+    tags:
+      - Authentication
+
+    summary: Register a new citizen
+
+    description: Creates a new ResQNet citizen account.
+
+    operationId: registerUser
+
+    requestBody:
+      required: true
+
+      content:
+        application/json:
+          schema:
+            $ref: '../components/schemas.yaml#/schemas/RegisterRequest'
+
+          example:
+            name: Rahim Ahmed
+            email: rahim@gmail.com
+            phone_number: "+8801712345678"
+            password: StrongPassword123
+
+    responses:
+      '201':
+        description: User registered successfully
+
+        content:
+          application/json:
+            schema:
+              $ref: '../components/schemas.yaml#/schemas/AuthResponse'
+
+      '400':
+        description: Invalid request data
+
+        content:
+          application/json:
+            schema:
+              $ref: '../components/schemas.yaml#/schemas/ErrorResponse'
+
+      '409':
+        description: Email already exists
+
+        content:
+          application/json:
+            schema:
+              $ref: '../components/schemas.yaml#/schemas/ErrorResponse'
+
+
+login:
+  post:
+    tags:
+      - Authentication
+
+    summary: Login user
+
+    description: Authenticates a user and returns access and refresh tokens.
+
+    operationId: loginUser
+
+    requestBody:
+      required: true
+
+      content:
+        application/json:
+          schema:
+            $ref: '../components/schemas.yaml#/schemas/LoginRequest'
+
+          example:
+            email: rahim@gmail.com
+            password: StrongPassword123
+
+    responses:
+      '200':
+        description: Login successful
+
+        content:
+          application/json:
+            schema:
+              $ref: '../components/schemas.yaml#/schemas/AuthResponse'
+
+      '401':
+        description: Invalid email or password
+
+        content:
+          application/json:
+            schema:
+              $ref: '../components/schemas.yaml#/schemas/ErrorResponse'
+
+
+refresh:
+  post:
+    tags:
+      - Authentication
+
+    summary: Refresh access token
+
+    description: Generates a new access token using a valid refresh token.
+
+    operationId: refreshAccessToken
+
+    requestBody:
+      required: true
+
+      content:
+        application/json:
+          schema:
+            $ref: '../components/schemas.yaml#/schemas/RefreshTokenRequest'
+
+          example:
+            refresh_token: eyJhbGciOiJIUzI1NiIs...
+
+    responses:
+      '200':
+        description: Access token refreshed successfully
+
+        content:
+          application/json:
+            schema:
+              $ref: '../components/schemas.yaml#/schemas/RefreshResponse'
+
+      '401':
+        description: Invalid or expired refresh token
+
+        content:
+          application/json:
+            schema:
+              $ref: '../components/schemas.yaml#/schemas/ErrorResponse'
+
+
+logout:
+  post:
+    tags:
+      - Authentication
+
+    summary: Logout current user
+
+    description: Invalidates the current refresh token/session.
+
+    operationId: logoutUser
+
+    security:
+      - bearerAuth: []
+
+    responses:
+      '200':
+        description: Logout successful
+
+        content:
+          application/json:
+            schema:
+              $ref: '../components/schemas.yaml#/schemas/MessageResponse'
+
+      '401':
+        description: Unauthorized
+
+        content:
+          application/json:
+            schema:
+              $ref: '../components/schemas.yaml#/schemas/ErrorResponse'
+
+
+me:
+  get:
+    tags:
+      - Authentication
+
+    summary: Get current user
+
+    description: Returns the profile of the currently authenticated user.
+
+    operationId: getCurrentUser
+
+    security:
+      - bearerAuth: []
+
+    responses:
+      '200':
+        description: Current user retrieved successfully
+
+        content:
+          application/json:
+            schema:
+              $ref: '../components/schemas.yaml#/schemas/UserResponse'
+
+      '401':
+        description: Unauthorized
+
+        content:
+          application/json:
+            schema:
+              $ref: '../components/schemas.yaml#/schemas/ErrorResponse'
+
+
+  put:
+    tags:
+      - Authentication
+
+    summary: Update current user
+
+    description: Updates the profile information of the currently authenticated user.
+
+    operationId: updateCurrentUser
+
+    security:
+      - bearerAuth: []
+
+    requestBody:
+      required: true
+
+      content:
+        application/json:
+          schema:
+            $ref: '../components/schemas.yaml#/schemas/UpdateProfileRequest'
+
+          example:
+            name: Rahim Ahmed
+            phone_number: "+8801812345678"
+
+    responses:
+      '200':
+        description: Profile updated successfully
+
+        content:
+          application/json:
+            schema:
+              $ref: '../components/schemas.yaml#/schemas/UserResponse'
+
+      '400':
+        description: Invalid request data
+
+        content:
+          application/json:
+            schema:
+              $ref: '../components/schemas.yaml#/schemas/ErrorResponse'
+
+      '401':
+        description: Unauthorized
+
+        content:
+          application/json:
+            schema:
+              $ref: '../components/schemas.yaml#/schemas/ErrorResponse'

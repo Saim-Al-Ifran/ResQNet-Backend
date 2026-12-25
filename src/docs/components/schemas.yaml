@@ -1,0 +1,468 @@
+schemas:
+
+  RegisterRequest:
+    type: object
+
+    required:
+      - name
+      - email
+      - phone_number
+      - password
+
+    properties:
+      name:
+        type: string
+        minLength: 2
+        maxLength: 100
+        example: Rahim Ahmed
+
+      email:
+        type: string
+        format: email
+        example: rahim@gmail.com
+
+      phone_number:
+        type: string
+        example: "+8801712345678"
+
+      password:
+        type: string
+        format: password
+        minLength: 8
+        example: StrongPassword123
+
+
+  LoginRequest:
+    type: object
+
+    required:
+      - email
+      - password
+
+    properties:
+      email:
+        type: string
+        format: email
+        example: rahim@gmail.com
+
+      password:
+        type: string
+        format: password
+        example: StrongPassword123
+
+
+  RefreshTokenRequest:
+    type: object
+
+    required:
+      - refresh_token
+
+    properties:
+      refresh_token:
+        type: string
+        example: eyJhbGciOiJIUzI1NiIs...
+
+
+  UpdateProfileRequest:
+    type: object
+
+    properties:
+      name:
+        type: string
+        minLength: 2
+        maxLength: 100
+        example: Rahim Ahmed
+
+      phone_number:
+        type: string
+        example: "+8801812345678"
+
+
+  UserResponse:
+    type: object
+
+    properties:
+      id:
+        type: integer
+        example: 101
+
+      name:
+        type: string
+        example: Rahim Ahmed
+
+      email:
+        type: string
+        format: email
+        example: rahim@gmail.com
+
+      phone_number:
+        type: string
+        example: "+8801712345678"
+
+      role:
+        type: string
+        enum:
+          - CITIZEN
+          - ADMIN
+        example: CITIZEN
+
+      created_at:
+        type: string
+        format: date-time
+        example: "2026-09-30T10:15:00Z"
+
+
+  AuthResponse:
+    type: object
+
+    properties:
+      message:
+        type: string
+        example: Authentication successful
+
+      user:
+        $ref: '#/schemas/UserResponse'
+
+      access_token:
+        type: string
+        example: eyJhbGciOiJIUzI1NiIs...
+
+      refresh_token:
+        type: string
+        example: eyJhbGciOiJIUzI1NiIs...
+
+      token_type:
+        type: string
+        example: Bearer
+
+
+  RefreshResponse:
+    type: object
+
+    properties:
+      access_token:
+        type: string
+        example: eyJhbGciOiJIUzI1NiIs...
+
+      token_type:
+        type: string
+        example: Bearer
+
+
+  MessageResponse:
+    type: object
+
+    properties:
+      message:
+        type: string
+        example: Logged out successfully
+
+
+  ErrorResponse:
+    type: object
+
+    properties:
+      message:
+        type: string
+        example: Invalid credentials
+
+      error:
+        type: string
+        example: AUTHENTICATION_ERROR
+  EventType:
+      type: string
+      enum:
+        - FLOOD
+        - FIRE
+        - EARTHQUAKE
+        - CYCLONE
+        - LANDSLIDE
+        - ACCIDENT
+        - BUILDING_COLLAPSE
+        - OTHER
+      example: FLOOD
+  EventSeverity:
+      type: string
+      enum:
+        - LOW
+        - MEDIUM
+        - HIGH
+        - CRITICAL
+      example: HIGH
+  EventStatus:
+      type: string
+      enum:
+        - ACTIVE
+        - EXPIRED
+        - DELETED
+      example: ACTIVE
+  CreateEventRequest:
+      type: object
+      required:
+        - type
+        - latitude
+        - longitude
+        - description
+        - severity
+
+      properties:
+
+        type:
+          $ref: '../components/schemas.yaml#/schemas/EventType'
+
+        latitude:
+          type: number
+          format: double
+          minimum: -90
+          maximum: 90
+          example: 23.8103
+
+        longitude:
+          type: number
+          format: double
+          minimum: -180
+          maximum: 180
+          example: 90.4125
+
+        description:
+          type: string
+          minLength: 1
+          maxLength: 500
+          example: Road flooded near Farmgate
+
+        severity:
+          $ref: '../components/schemas.yaml#/schemas/EventSeverity'
+        images:
+          type: array
+          maxItems: 5
+          items:
+            type: string
+            format: binary
+  UpdateEventRequest:
+      type: object
+      minProperties: 1
+
+      properties:
+
+        severity:
+          $ref: '../components/schemas.yaml#/schemas/EventSeverity'
+
+        status:
+          $ref: '../components/schemas.yaml#/schemas/EventStatus'
+  EventResponse:
+      type: object
+
+      properties:
+
+        id:
+          type: integer
+          example: 501
+
+        type:
+          $ref: '../components/schemas.yaml#/schemas/EventType'
+
+        latitude:
+          type: number
+          format: double
+          example: 23.8103
+
+        longitude:
+          type: number
+          format: double
+          example: 90.4125
+
+        description:
+          type: string
+          example: Road flooded near Farmgate
+
+        severity:
+          $ref: '../components/schemas.yaml#/schemas/EventSeverity'
+
+        status:
+          $ref: '../components/schemas.yaml#/schemas/EventStatus'
+
+        user_id:
+          type: integer
+          example: 101
+
+        cluster_id:
+          type: integer
+          nullable: true
+          example: 301
+
+        created_at:
+          type: string
+          format: date-time
+          example: "2026-09-30T14:00:00Z"
+
+        expires_at:
+          type: string
+          format: date-time
+          example: "2026-09-30T14:02:00Z"
+  CleanupResponse:
+      type: object
+
+      properties:
+
+        message:
+          type: string
+          example: Expired events cleaned successfully
+
+        deleted_count:
+          type: integer
+          example: 15
+  UpdateEventRequestData:
+      type: object
+
+      minProperties: 1
+
+      properties:
+
+        severity:
+          $ref: '#/schemas/EventSeverity'
+
+        status:
+          $ref: '#/schemas/EventStatus'
+
+      additionalProperties: false
+  ExpiredEventsResponse:
+    type: object
+
+    properties:
+
+      count:
+        type: integer
+        example: 2
+
+      limit:
+        type: integer
+        example: 20
+
+      offset:
+        type: integer
+        example: 0
+
+      data:
+        type: array
+        items:
+          $ref: '#/schemas/EventResponse'
+  ClusterResponse:
+    type: object
+    properties:
+      id:
+        type: integer
+        example: 301
+
+      type:
+        $ref: '#/schemas/EventType'
+
+      center_latitude:
+        type: number
+        format: double
+        example: 23.8106
+
+      center_longitude:
+        type: number
+        format: double
+        example: 90.4128
+
+      event_count:
+        type: integer
+        minimum: 0
+        example: 3
+
+      severity:
+        $ref: '#/schemas/EventSeverity'
+
+      created_at:
+        type: string
+        format: date-time
+        example: '2026-09-30T14:00:00Z'
+
+      updated_at:
+        type: string
+        format: date-time
+        example: '2026-09-30T14:02:00Z'
+  HospitalResponse:
+    type: object
+    properties:
+      id:
+        type: integer
+        example: 201
+      name:
+        type: string
+        example: Dhaka Medical College Hospital
+      latitude:
+        type: number
+        format: double
+        example: 23.725
+      longitude:
+        type: number
+        format: double
+        example: 90.397
+      phone:
+        type: string
+        example: "02-55165088"
+      address:
+        type: string
+        example: Dhaka, Bangladesh
+      created_at:
+        type: string
+        format: date-time
+        example: "2026-01-10T10:00:00Z"
+    required:
+      - id
+      - name
+      - latitude
+      - longitude
+      - phone
+      - address
+      - created_at
+  CreateHospitalRequest:
+    type: object
+    required:
+      - name
+      - latitude
+      - longitude
+      - phone
+      - address
+    properties:
+      name:
+        type: string
+        example: Dhaka Medical College Hospital
+      latitude:
+        type: number
+        format: double
+        example: 23.725
+      longitude:
+        type: number
+        format: double
+        example: 90.397
+      phone:
+        type: string
+        example: "02-55165088"
+      address:
+        type: string
+        example: Dhaka, Bangladesh
+
+  UpdateHospitalRequest:
+    type: object
+    minProperties: 1
+    properties:
+      name:
+        type: string
+        example: Dhaka Medical College Hospital
+      latitude:
+        type: number
+        format: double
+        example: 23.725
+      longitude:
+        type: number
+        format: double
+        example: 90.397
+      phone:
+        type: string
+        example: "02-55165088"
+      address:
+        type: string
+        example: Dhaka, Bangladesh

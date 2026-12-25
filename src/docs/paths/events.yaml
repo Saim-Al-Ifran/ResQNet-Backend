@@ -1,0 +1,452 @@
+events:
+  post:
+    tags:
+      - Events
+    summary: Create a disaster event
+    description: Creates a new disaster event with optional multiple images.
+    operationId: createEvent
+
+    security:
+      - bearerAuth: []
+
+    requestBody:
+      required: true
+      content:
+        multipart/form-data:
+          schema:
+            $ref: '../components/schemas.yaml#/schemas/CreateEventRequest'
+
+    responses:
+      '201':
+        description: Disaster event created successfully
+        content:
+          application/json:
+            schema:
+              $ref: '../components/schemas.yaml#/schemas/EventResponse'
+
+      '400':
+        description: Invalid event data
+        content:
+          application/json:
+            schema:
+              $ref: '../components/schemas.yaml#/schemas/ErrorResponse'
+
+      '401':
+        description: Unauthorized
+        content:
+          application/json:
+            schema:
+              $ref: '../components/schemas.yaml#/schemas/ErrorResponse'
+
+
+  get:
+    tags:
+      - Events
+    summary: List active disaster events
+    description: Returns active disaster events with optional filtering.
+    operationId: listEvents
+
+    parameters:
+      - name: type
+        in: query
+        required: false
+        description: Filter events by disaster type
+        schema:
+          $ref: '../components/schemas.yaml#/schemas/EventType'
+
+      - name: severity
+        in: query
+        required: false
+        description: Filter events by severity
+        schema:
+          $ref: '../components/schemas.yaml#/schemas/EventSeverity'
+
+      - name: latitude
+        in: query
+        required: false
+        description: Reference latitude for geographic filtering
+        schema:
+          type: number
+          format: double
+          example: 23.8103
+
+      - name: longitude
+        in: query
+        required: false
+        description: Reference longitude for geographic filtering
+        schema:
+          type: number
+          format: double
+          example: 90.4125
+
+      - name: radius
+        in: query
+        required: false
+        description: Search radius in kilometers
+        schema:
+          type: number
+          format: double
+          minimum: 0
+          example: 5
+
+    responses:
+      '200':
+        description: Active disaster events retrieved successfully
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                count:
+                  type: integer
+                  example: 2
+
+                data:
+                  type: array
+                  items:
+                    $ref: '../components/schemas.yaml#/schemas/EventResponse'
+
+      '400':
+        description: Invalid query parameters
+        content:
+          application/json:
+            schema:
+              $ref: '../components/schemas.yaml#/schemas/ErrorResponse'
+
+events/{event_id}:
+  get:
+    tags:
+      - Events
+
+    summary: Retrieve a single active disaster event
+
+    description: >
+      Retrieves a single disaster event by ID.
+      Only currently active events are returned.
+      Expired or deleted events are not accessible through this endpoint.
+
+    operationId: getEventById
+
+    parameters:
+      - name: event_id
+        in: path
+        required: true
+        description: Unique ID of the disaster event
+        schema:
+          type: integer
+          example: 501
+
+    responses:
+
+      '200':
+        description: Active disaster event retrieved successfully
+        content:
+          application/json:
+            schema:
+              $ref: '../components/schemas.yaml#/schemas/EventResponse'
+
+            example:
+              id: 501
+              type: FLOOD
+              latitude: 23.8103
+              longitude: 90.4125
+              description: Road flooded near Farmgate
+              severity: HIGH
+              status: ACTIVE
+              user_id: 101
+              cluster_id: 301
+              created_at: "2026-09-30T14:00:00Z"
+              expires_at: "2026-09-30T14:02:00Z"
+              images:
+                - id: 1
+                  image_url: "https://storage.resqnet.com/events/501/flood-1.jpg"
+                  created_at: "2026-09-30T14:00:30Z"
+
+                - id: 2
+                  image_url: "https://storage.resqnet.com/events/501/flood-2.jpg"
+                  created_at: "2026-09-30T14:00:31Z"
+
+      '400':
+        description: Invalid event ID
+        content:
+          application/json:
+            schema:
+              $ref: '../components/schemas.yaml#/schemas/ErrorResponse'
+
+      '404':
+        description: Event not found or no longer active
+        content:
+          application/json:
+            schema:
+              $ref: '../components/schemas.yaml#/schemas/ErrorResponse'
+  patch:
+    tags:
+      - Events
+
+    summary: Update disaster event
+
+    description: >
+      Allows an administrator to update the severity or status
+      of a disaster event.
+
+    operationId: updateEvent
+
+    security:
+      - bearerAuth: []
+
+    parameters:
+      - name: event_id
+        in: path
+        required: true
+        description: Unique ID of the disaster event
+        schema:
+          type: integer
+          example: 501
+
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../components/schemas.yaml#/schemas/UpdateEventRequest'
+
+          examples:
+
+            updateSeverity:
+              summary: Increase event severity
+              value:
+                severity: CRITICAL
+
+            updateStatus:
+              summary: Mark event as expired
+              value:
+                status: EXPIRED
+
+            updateBoth:
+              summary: Update severity and status
+              value:
+                severity: CRITICAL
+                status: ACTIVE
+
+    responses:
+
+      '200':
+        description: Event updated successfully
+        content:
+          application/json:
+            schema:
+              $ref: '../components/schemas.yaml#/schemas/EventResponse'
+
+      '400':
+        description: Invalid update data
+        content:
+          application/json:
+            schema:
+              $ref: '../components/schemas.yaml#/schemas/ErrorResponse'
+
+      '401':
+        description: Authentication required
+        content:
+          application/json:
+            schema:
+              $ref: '../components/schemas.yaml#/schemas/ErrorResponse'
+
+      '403':
+        description: Admin access required
+        content:
+          application/json:
+            schema:
+              $ref: '../components/schemas.yaml#/schemas/ErrorResponse'
+
+      '404':
+        description: Event not found
+        content:
+          application/json:
+            schema:
+              $ref: '../components/schemas.yaml#/schemas/ErrorResponse'
+  delete:
+    tags:
+      - Events
+
+    summary: Delete a disaster event
+
+    description: >
+      Allows an administrator to manually delete a disaster event.
+      Associated event image records are also removed.
+
+    operationId: deleteEvent
+
+    security:
+      - bearerAuth: []
+
+    parameters:
+      - name: event_id
+        in: path
+        required: true
+        description: Unique ID of the disaster event
+        schema:
+          type: integer
+          example: 501
+
+    responses:
+
+      '204':
+        description: Event deleted successfully
+
+      '400':
+        description: Invalid event ID
+        content:
+          application/json:
+            schema:
+              $ref: '../components/schemas.yaml#/schemas/ErrorResponse'
+
+      '401':
+        description: Authentication required
+        content:
+          application/json:
+            schema:
+              $ref: '../components/schemas.yaml#/schemas/ErrorResponse'
+
+      '403':
+        description: Admin access required
+        content:
+          application/json:
+            schema:
+              $ref: '../components/schemas.yaml#/schemas/ErrorResponse'
+
+      '404':
+        description: Event not found
+        content:
+          application/json:
+            schema:
+              $ref: '../components/schemas.yaml#/schemas/ErrorResponse'
+
+admin/events/cleanup:
+  post:
+    tags:
+      - Admin Events
+
+    summary: Remove expired events
+
+    description: >
+      Manually removes all events whose expiration time has passed.
+      Only administrators can trigger this operation.
+
+    operationId: cleanupExpiredEvents
+
+    security:
+      - bearerAuth: []
+
+    responses:
+
+      '200':
+        description: Expired events cleaned successfully
+        content:
+          application/json:
+            schema:
+              $ref: '../components/schemas.yaml#/schemas/CleanupResponse'
+
+            example:
+              message: Expired events cleaned successfully
+              deleted_count: 12
+
+      '401':
+        description: Authentication required
+        content:
+          application/json:
+            schema:
+              $ref: '../components/schemas.yaml#/schemas/ErrorResponse'
+
+      '403':
+        description: Admin access required
+        content:
+          application/json:
+            schema:
+              $ref: '../components/schemas.yaml#/schemas/ErrorResponse'
+admin/events/expired:
+  get:
+    tags:
+      - Admin Events
+
+    summary: Retrieve expired or deleted events
+
+    description: >
+      Retrieves recently expired or manually deleted disaster events
+      for administrative review.
+
+    operationId: getExpiredEvents
+
+    security:
+      - bearerAuth: []
+
+    parameters:
+
+      - name: limit
+        in: query
+        required: false
+        description: Maximum number of events to return
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+          example: 20
+
+      - name: offset
+        in: query
+        required: false
+        description: Number of records to skip
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+          example: 0
+
+      - name: type
+        in: query
+        required: false
+        description: Filter by disaster type
+        schema:
+          $ref: '../components/schemas.yaml#/schemas/EventType'
+
+      - name: severity
+        in: query
+        required: false
+        description: Filter by severity
+        schema:
+          $ref: '../components/schemas.yaml#/schemas/EventSeverity'
+
+      - name: status
+        in: query
+        required: false
+        description: Filter by event status
+        schema:
+          type: string
+          enum:
+            - EXPIRED
+            - DELETED
+          example: EXPIRED
+
+    responses:
+
+      '200':
+        description: Expired or deleted events retrieved successfully
+        content:
+          application/json:
+            schema:
+              $ref: '../components/schemas.yaml#/schemas/ExpiredEventsResponse'
+
+      '401':
+        description: Authentication required
+        content:
+          application/json:
+            schema:
+              $ref: '../components/schemas.yaml#/schemas/ErrorResponse'
+
+      '403':
+        description: Admin access required
+        content:
+          application/json:
+            schema:
+              $ref: '../components/schemas.yaml#/schemas/ErrorResponse'
+

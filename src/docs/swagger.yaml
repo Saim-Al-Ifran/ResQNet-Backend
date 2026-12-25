@@ -1,0 +1,93 @@
+openapi: 3.0.3
+
+info:
+  title: ResQNet API
+  description: API documentation for the ResQNet disaster response platform.
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:5000/api/v1
+    description: Local Development Server
+
+tags:
+  - name: Authentication
+    description: User registration, login, token management and account management
+
+  - name: Events
+    description: Disaster event reporting, retrieval and management
+
+  - name: Admin Events
+    description: Administrative disaster event management
+  - name: Intelligence
+    description: Detect and manage disaster clusters based on event type, location, and severity.
+  - name: Hospitals
+    description: Retrieve hospital information and find nearby hospitals during emergencies.
+
+paths:
+
+  # =========================
+  # Authentication
+  # =========================
+
+  /auth/register:
+    $ref: './paths/auth.yaml#/register'
+
+  /auth/login:
+    $ref: './paths/auth.yaml#/login'
+
+  /auth/refresh:
+    $ref: './paths/auth.yaml#/refresh'
+
+  /auth/logout:
+    $ref: './paths/auth.yaml#/logout'
+   
+  /auth/me:
+    $ref: './paths/auth.yaml#/me'
+
+
+  # =========================
+  # Events
+  # =========================
+
+  /events:
+    $ref: './paths/events.yaml#/events'
+  /events/{event_id}:
+    $ref: './paths/events.yaml#/events~1{event_id}'
+  /admin/events/cleanup:
+    $ref: './paths/events.yaml#/admin~1events~1cleanup'
+  /admin/events/expired:
+    $ref: './paths/events.yaml#/admin~1events~1expired'
+
+  # =========================
+  # Intelligence
+  # =========================
+  /cluster:
+    $ref: './paths/clusters.yaml#/clusters'
+  /clusters/{id}:
+    $ref: './paths/clusters.yaml#/clusters~1{id}'
+  /clusters/{id}/events:
+    $ref: './paths/clusters.yaml#/clusters~1{id}~1events'
+  # =========================
+  #  Hospitals
+  # =========================
+  /hospitals:
+    $ref: './paths/hospitals.yaml#/hospitals'
+  /hospitals/nearby:
+    $ref: './paths/hospitals.yaml#/hospitals~1nearby'
+  /hospitals/{id}:
+    $ref: './paths/hospitals.yaml#/hospitals~1{id}'
+  /admin/hospitals:
+    $ref: './paths/hospitals.yaml#/admin~1hospitals'
+  /admin/hospitals/{id}:
+    $ref: './paths/hospitals.yaml#/admin~1hospitals~1{id}'
+
+components:
+
+  securitySchemes:
+    $ref: './components/security.yaml#/securitySchemes'
+
+  schemas:
+    $ref: './components/schemas.yaml#/schemas'
+
+  responses:
+    $ref: './components/responses.yaml#/responses'
