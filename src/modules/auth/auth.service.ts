@@ -5,7 +5,7 @@ import { LoginInput } from "./auth.validation";
 import { AppError } from "../../utils/app-error";
 import { createHash } from "crypto";
 import jwt from "jsonwebtoken";
-
+import { Prisma } from "../../../generated/prisma/client";
 const ACCESS_TOKEN_EXPIRES_IN = "1h";
 const REFRESH_TOKEN_EXPIRES_IN = "7d";
 
@@ -248,7 +248,7 @@ export const refreshUserTokens = async (token: string) => {
   );
 
   // 5. Rotate refresh token atomically
-  await prisma.$transaction(async (tx) => {
+  await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
     const revoked = await tx.refreshToken.updateMany({
       where: {
         id: storedToken.id,
